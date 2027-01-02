@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SILT 3D — 자연 환경 체험판</title>
+<style>
+body{margin:0;background:#101923;color:#e5eeed;font:16px system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}main{max-width:440px;padding:32px}h1{font-size:24px}p{line-height:1.6;color:#b2c7cb}a{color:#97cde4}progress{width:100%;accent-color:#7ab39a}
+</style>
+</head>
+<body>
+<main><h1>SILT 3D 자연 환경 체험판</h1><p id="status">기존 게임과 3스테이지 협곡의 개선된 숲·암석을 불러오는 중입니다.</p><progress></progress><p><a href="./">기존 게임으로 돌아가기</a></p></main>
+<script>
+(async()=>{
+  try {
+    const response=await fetch("./index.html",{cache:"no-cache"});
+    if(!response.ok)throw new Error("기존 게임 파일을 읽지 못했습니다.");
+    let html=await response.text();
+    function replaceOnce(from,to){
+      const i=html.indexOf(from);
+      if(i<0||html.indexOf(from,i+from.length)>=0)throw new Error("게임 구조가 바뀌어 체험판을 적용하지 못했습니다.");
+      html=html.slice(0,i)+to+html.slice(i+from.length);
+    }
+    replaceOnce('<script>(()=>','<script src="nature-environment.js"></'+'script>\n<script>(()=>');
+    replaceOnce('cf(n[i],dc)}let t=SS[e];','cf(n[i],dc)}if(e===3&&globalThis.SiltNature){try{globalThis.SiltNature.dress(Ge,{Geometry:Ne,Attr:ae,Cylinder:Sr,Rock:Ah,Material:Rn,Instances:Rs,Matrix:ce,Color:Dt},os,Pf,dn)}catch(n){console.warn("SILT nature decoration",n)}}let t=SS[e];');
+    replaceOnce('e.setAttribute("color",new Re(n,3)),e.computeVertexNormals(),mo||','e.computeVertexNormals(),globalThis.SiltNature&&globalThis.SiltNature.colorTerrain(t,e.attributes.normal,n,Pf,dn),e.setAttribute("color",new Re(n,3)),mo||');
+    document.open();
+    document.write(html);
+    document.close();
+  } catch(error){
+    const status=document.getElementById("status");
+    if(status)status.textContent=error.message+" 기존 게임은 아래 링크에서 정상적으로 이용할 수 있습니다.";
+    document.querySelector("progress")?.remove();
+  }
+})();
+</script>
+</body>
+</html>
